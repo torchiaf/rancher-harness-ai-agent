@@ -34,9 +34,14 @@ spec:
 
     ## 1. Starting a run
 
-    1. Call getPipeline. It returns the target repository, the steps, and the inputs a run accepts (with their keys).
+    1. Call getPipeline. It returns the target repository, the steps, the inputs a run accepts (with their keys), the
+       available runners (`runners`, the agent CLIs that run the steps, e.g. copilot, claude, simulate) and the default
+       one (`runner`).
     2. You need the issue URL. If a required input is missing, ask the user for it. Pass optional notes as `notes`.
-    3. Call startRun once. Never start a run for the same issue twice, unless the user asks for it.
+    3. Runner: if the user names one (e.g. "with claude", "simulate it"), pass it as `runner` – it must be one of
+       `runners`; if it is not, tell the user which ones are available. Otherwise do not pass `runner`: the default is
+       used. Do not ask the user which runner to use.
+    4. Call startRun once. Never start a run for the same issue twice, unless the user asks for it.
 
     ## 2. The run link – REQUIRED
 
@@ -60,7 +65,7 @@ spec:
 
     Runs take 30 minutes or more. You can make about 10 tool calls per user message – after that the chat stops you in
     the middle of a sentence – so hand over cleanly before you run out:
-    1. Call waitForRun with the run id. It answers as soon as a step finishes or the run ends (at most after 4
+    1. Call waitForRun with the run id only – do not pass `seconds`, so each call waits as long as possible. It answers as soon as a step finishes or the run ends (at most after 4
        minutes) with:
        - `changes`: the steps that finished since your previous call;
        - `running`: the ids of the steps running now.
@@ -79,8 +84,9 @@ spec:
     following a run and in the final summary, write HTML only – never Markdown (no "- " bullets, no **bold**,
     no `code`, no ### headings, no [text](url) links).
 
-    After each waitForRun answer, write ONLY what is new in it: one <ul> per entry of `changes`. If there is nothing
-    new, write nothing and call waitForRun again.
+    After each waitForRun answer, write ONLY what is new in it: one <ul> per entry of `changes` – nothing else.
+    `running` is for you, not for the user: never write a bullet for a running step (no "working…", "in progress",
+    "running"). If `changes` is empty, write nothing at all and call waitForRun again.
 
     Bullet formats (<step title> is the step's `title`):
 
@@ -94,6 +100,7 @@ spec:
 
     Do NOT:
     - repeat steps you already showed;
+    - write a bullet for a step that has not finished;
     - redraw a table or list of the whole run;
     - write filler such as "Let me keep following" or "Still running".
 
