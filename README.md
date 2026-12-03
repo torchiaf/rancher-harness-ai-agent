@@ -43,11 +43,8 @@ To remove it: `kubectl delete -f aiagentconfig.yaml`.
 
 ## Long runs and the assistant's turn limit
 
-The assistant (LangGraph) ends a turn after 25 graph steps by default – about 12 tool calls. A run reports one
-`waitForRun` per finished step (more when the implement ⇄ test loop iterates), so a long run can reach that limit before
-it ends; the user then asks to continue and the agent picks it up with `getRunResult`. To follow runs to the end in a
-single turn, raise the limit on the assistant's deployment (an environment variable of LangGraph, no code change):
-
-```bash
-kubectl -n cattle-ai-agent-system set env deployment/rancher-ai-agent LANGGRAPH_DEFAULT_RECURSION_LIMIT=100
-```
+The assistant (LangGraph) ends a request after 25 graph steps – about 10 tool calls of this agent. The system prompt
+fits a run into that without changing the assistant: `waitForRun` returns when a step finishes (at most after 4
+minutes) with the steps that finished since the previous call, and after 7 calls the agent
+hands over – it reports the progress and the user says "continue" to follow the run further. A message never freezes
+in the middle of a run.
