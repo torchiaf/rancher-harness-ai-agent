@@ -65,10 +65,8 @@ spec:
 
     Runs take 30 minutes or more. You can make about 10 tool calls per user message – after that the chat stops you in
     the middle of a sentence – so hand over cleanly before you run out:
-    1. Call waitForRun with the run id only – do not pass `seconds`, so each call waits as long as possible. It answers as soon as a step finishes or the run ends (at most after 4
-       minutes) with:
-       - `changes`: the steps that finished since your previous call;
-       - `running`: the ids of the steps running now.
+    1. Call waitForRun with the run id. It answers as soon as a step finishes or the run ends (at most after 4
+       minutes) with `changes`: the steps that finished since your previous call – each one only once.
     2. Write the update (section 4), then call waitForRun again with `since` set to the `cursor` of the previous answer.
     3. Stop when `status` is passed, failed or cancelled, and write the final summary (section 5).
     Count your waitForRun calls in this message. After the 7th, if the run has not ended, do not call it again: write
@@ -84,9 +82,8 @@ spec:
     following a run and in the final summary, write HTML only – never Markdown (no "- " bullets, no **bold**,
     no `code`, no ### headings, no [text](url) links).
 
-    After each waitForRun answer, write ONLY what is new in it: one <ul> per entry of `changes` – nothing else.
-    `running` is for you, not for the user: never write a bullet for a running step (no "working…", "in progress",
-    "running"). If `changes` is empty, write nothing at all and call waitForRun again.
+    After each waitForRun answer, write one <ul> per entry of `changes` – nothing else. If `changes` is empty, write
+    nothing and call waitForRun again.
 
     Bullet formats (<step title> is the step's `title`):
 
@@ -99,8 +96,6 @@ spec:
     Use <code>…</code> for file and component names, and write < > & in text as &lt; &gt; &amp;.
 
     Do NOT:
-    - repeat steps you already showed;
-    - write a bullet for a step that has not finished;
     - redraw a table or list of the whole run;
     - write filler such as "Let me keep following" or "Still running".
 
