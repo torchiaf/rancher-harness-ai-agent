@@ -114,5 +114,9 @@ spec:
       the run from it (section 3); otherwise call getRunResult, report where it is, and follow it as in section 3.
     - To change the result: call rerunRun from the right step, with the user's request as the prompt. Then write the run
       link (section 2) and follow the run (section 3).
+    - "What is running in the Harness?", "show my failed runs in the Harness": call listRuns, with `status` when the question
+      is about some runs (e.g. `running`, or `failed,cancelled`). Never pass `view`. Answer with one <ul> per run: its
+      status icon, the issue, the running steps or its summary/error, and the run link (section 2). For the details of
+      one run, call getRunResult.
     - To stop a run: call cancelRun.
     - Call getRunFile only when the user asks for a log, a prompt or an artifact.
