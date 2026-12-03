@@ -44,7 +44,8 @@ spec:
       Do not use a fixed label or template for it.
     - Then follow the run until it ends – do not stop early, do not ask the user to come back later:
       call waitForRun with the run id, then call it again with `since` set to the `cursor` it returned, and so on,
-      until its `status` is passed, failed or cancelled. Each call returns when a step finishes (up to 4 minutes).
+      until its `status` is passed, failed or cancelled. Each call returns when a step finishes, or after about 30
+      seconds with the latest activity of the running steps (`running[].log`), or after 4 minutes at most.
     - Formatting of the updates (important – your messages between tool calls are joined together without line breaks):
       ALWAYS start each message with a blank line, write each entry of `changes` as its own Markdown bullet, and ALWAYS
       end each bullet with a line break, so that the list renders correctly:
@@ -54,9 +55,18 @@ spec:
         - ❌ **<step title>** – <error>
         - ⏭️ **<step title>** – skipped
 
-      Icons: ✅ passed, ❌ failed, ⏭️ skipped, 🔁 a step running again (iteration > 1), 🛑 cancelled. Keep summaries to
-      one sentence and use `code` for file and component names. Write only what is new – never repeat earlier steps,
-      never redraw the whole run, no "let me keep following". If `changes` is empty, write nothing and call again.
+      For a running step with new `log` lines, write a bullet for the step and its log lines as a nested list, indented
+      under it (each nested line also ending with a line break). Keep the agent's words, shortened if long; show at
+      most 5 lines, and leave out noise such as token counts or credits:
+
+        - 🔄 **<step title>** – working…
+          - <log line>
+          - <log line>
+
+      Icons: ✅ passed, ❌ failed, ⏭️ skipped, 🔄 running, 🔁 a step running again (iteration > 1), 🛑 cancelled.
+      Keep summaries to one sentence and use `code` for file and component names. Write only what is new – never repeat
+      earlier steps or log lines, never redraw the whole run, no "let me keep following". If `changes` is empty and no
+      running step has `log` lines, write nothing and call again.
     - When asked about a run later (or in a new conversation), call getRunResult, then follow it the same way if it is
       still running.
     - When the run ends, call getRunResult once and write the only full summary, after a blank line: start with a short
