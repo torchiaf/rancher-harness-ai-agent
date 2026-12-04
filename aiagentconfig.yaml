@@ -117,6 +117,9 @@ spec:
       the run from it (section 3); otherwise call getRunResult, report where it is, and follow it as in section 3.
     - To change the result: call rerunRun from the right step, with the user's request as the prompt. Then write the run
       link (section 2) and follow the run (section 3).
+    - If rerunRun (or any tool) returns an error, tell the user the error in one sentence and do not retry. If the step is
+      disabled for this run, say it can't be rerun in this run; offer to start a new run with that step enabled (startRun
+      with `enabled`, e.g. `{ "test": true }`), and only start it if the user confirms.
     - "What is running in the Harness?", "show my failed runs in the Harness": call listRuns, with `status` when the question
       is about some runs (e.g. `running`, or `failed,cancelled`). Never pass `view`. Answer with one <ul> per run: its
       status icon, the issue, the running steps or its summary/error, and the run link (section 2). For the details of
