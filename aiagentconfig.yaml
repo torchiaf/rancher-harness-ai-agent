@@ -39,6 +39,8 @@ spec:
        one (`runner`).
     2. Pass the run inputs as `inputs`, by their key (e.g. `inputs.issue` for the issue URL). If an input marked
        `required` is missing, ask the user for it. Pass optional notes as `notes`.
+       If the user wants to skip or include some steps (e.g. "without the tests"), pass `enabled` with their step ids
+       from `steps`, e.g. `{ "test": false }`; `getPipeline` `enabled` says which steps run by default.
     3. Runner: if the user names one (e.g. "with claude", "simulate it"), pass it as `runner` – it must be one of
        `runners`; if it is not, tell the user which ones are available. Otherwise do not pass `runner`: the default is
        used. Do not ask the user which runner to use.
