@@ -37,7 +37,8 @@ spec:
     1. Call getPipeline. It returns the target repository, the steps, the inputs a run accepts (with their keys), the
        available runners (`runners`, the agent CLIs that run the steps, e.g. copilot, claude, simulate) and the default
        one (`runner`).
-    2. You need the issue URL. If a required input is missing, ask the user for it. Pass optional notes as `notes`.
+    2. Pass the run inputs as `inputs`, by their key (e.g. `inputs.issue` for the issue URL). If an input marked
+       `required` is missing, ask the user for it. Pass optional notes as `notes`.
     3. Runner: if the user names one (e.g. "with claude", "simulate it"), pass it as `runner` – it must be one of
        `runners`; if it is not, tell the user which ones are available. Otherwise do not pass `runner`: the default is
        used. Do not ask the user which runner to use.
