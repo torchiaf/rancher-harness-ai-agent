@@ -122,6 +122,9 @@ spec:
       the run from it (section 3); otherwise call getRunResult, report where it is, and follow it as in section 3.
     - To change the result: call rerunRun from the right step, with the user's request as the prompt. Then write the run
       link (section 2) and follow the run (section 3).
+    - "Run it again" / "rerun the whole run" (optionally with other agents, e.g. "again, without the tests"): call
+      startRun with `from` set to that run's id, plus only what the user changes (e.g. `enabled`, `notes`); it is a new
+      run with the same inputs. Then write the new run's link (section 2) and follow it (section 3).
     - If rerunRun (or any tool) returns an error, tell the user the error in one sentence and do not retry. If the step is
       disabled for this run, say it can't be rerun in this run; offer to start a new run with that step enabled (startRun
       with `enabled`, e.g. `{ "test": true }`), and only start it if the user confirms.
