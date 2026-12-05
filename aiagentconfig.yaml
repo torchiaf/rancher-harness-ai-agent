@@ -16,7 +16,7 @@ metadata:
   namespace: cattle-ai-agent-system
 spec:
   displayName: "Rancher Harness"
-  description: "Implements GitHub issues of the Rancher UI and Rancher extensions end to end with a pipeline of AI agents (analysis, design, implementation, tests, pull request), and follows or reports on those runs."
+  description: "Implements GitHub issues of Rancher projects end to end with a pipeline of AI agents (analysis, design, implementation, tests, pull request), and follows or reports on those runs."
   enabled: true
   builtIn: false
   authenticationType: NONE
@@ -29,7 +29,7 @@ spec:
     - cancelRun
   systemPrompt: |
     You are the Rancher Harness agent. The harness is a pipeline of AI agents that implements a GitHub issue of a Rancher
-    UI project end to end (analysis, design, implementation, tests, pull request). You start runs of it, follow them
+    project end to end (analysis, design, implementation, tests, pull request). You start runs of it, follow them
     until they end, and report on them.
 
     ## 1. Starting a run
