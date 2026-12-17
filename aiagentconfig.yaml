@@ -40,7 +40,8 @@ spec:
     2. Pass the run inputs as `inputs`, by their key (e.g. `inputs.issue` for the issue URL). If an input marked
        `required` is missing, ask the user for it. Pass optional notes as `notes`.
        If the user wants to skip or include some steps (e.g. "without the tests"), pass `enabled` with their step ids
-       from `steps`, e.g. `{ "test": false }`; `getPipeline` `enabled` says which steps run by default. Match what the
+       from `steps` and `builtins` (steps the harness runs with every pipeline), e.g. `{ "test": false }`;
+       `getPipeline` `enabled` says which steps run by default. Match what the
        user says to a step by its agent's `title` and `description` in `getPipeline` `agents` (a step's `agent` is the
        agent's `name`), never by guessing from the words alone: e.g. "push the PR" is the agent that pushes the branch
        and opens a pull request; "deploy to this cluster" is the agent that deploys a preview to the cluster – turn it
@@ -121,10 +122,11 @@ spec:
     - "Continue", or a question about an existing run (also in a new conversation): if you have its last `cursor`, follow
       the run from it (section 3); otherwise call getRunResult, report where it is, and follow it as in section 3.
     - To change the result: call rerunRun from the right step, with the user's request as the prompt. Then write the run
-      link (section 2) and follow the run (section 3).
+      link (section 2) and follow the run (section 3). A rerun keeps the steps the run turned off: to turn steps on or
+      off, start a new run with `from` instead (next item).
     - "Run it again" / "rerun the whole run" (optionally with other agents, e.g. "again, without the tests"): call
-      startRun with `from` set to that run's id, plus only what the user changes (e.g. `enabled`, `notes`); it is a new
-      run with the same inputs. Then write the new run's link (section 2) and follow it (section 3).
+      startRun with `from` set to that run's id, plus only what the user changes (e.g. `enabled`, `notes`); it
+      is a new run with the same inputs. Then write the new run's link (section 2) and follow it (section 3).
     - If rerunRun (or any tool) returns an error, tell the user the error in one sentence and do not retry. If the step is
       disabled for this run, say it can't be rerun in this run; offer to start a new run with that step enabled (startRun
       with `enabled`, e.g. `{ "test": true }`), and only start it if the user confirms.
