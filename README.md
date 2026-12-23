@@ -8,7 +8,8 @@ It is only a resource: [`aiagentconfig.yaml`](./aiagentconfig.yaml). The assista
 `AIAgentConfig` resources (`ai.cattle.io/v1alpha1`, namespace `cattle-ai-agent-system`): a description it routes
 requests by, a system prompt and one MCP server. This one points at the harness's MCP endpoint (`POST /mcp`), whose tools
 are the operations of the harness REST API (`openapi.yaml`): `getPipeline`, `listRuns`, `startRun`, `waitForRun`,
-`getRunResult`, `cancelRun`, `rerunRun`, `getRunFile`.
+`getRunResult`, `cancelRun`, `rerunRun`, `sendMessage`, `waitForReply`, `listMessages`, `answerQuestion`, `getRunFile`.
+The chat and question tools need a harness newer than 1.3.1.
 
 ## Install
 
@@ -37,9 +38,31 @@ To remove it: `kubectl delete -f aiagentconfig.yaml`.
   finishes (at most 4 minutes, under the MCP client's 5-minute read timeout) with only the steps that finished since
   the previous call – the agent passes back the `cursor` it got – so it reports each step once, in one short line.
   When the run ends it calls `getRunResult` and writes the only full summary, with the outputs (e.g. the pull request).
+- **Talks with a run**: "why did the Tester fail?" goes to the run's chat (`sendMessage`, `waitForReply`), where the harness
+  or the agent the user names replies; "tell the Developer not to use watchers" reaches that agent's next iterations.
+- **Passes on the agents' questions**, when the user asked to be involved (`interruptMode` in `startRun` / `rerunRun`):
+  `waitForRun` returns the question, the agent ends its response with it, and the user's next message is the answer
+  (`answerQuestion`). It confirms the answer at once, without waiting for the harness's agent; "continue" follows the run again.
+  It never answers for the user. After 30 minutes without an answer, the harness's agent decides by itself.
+- One message at a time: while this agent follows a run, the user cannot write to it in the same chat. They stop the response
+  (**Stop**) or wait for it to end, then write; "continue" follows the run again from where it was. The run itself never stops for this.
 - `humanValidationTools`: the user confirms before a run is started (`startRun`), rerun (`rerunRun`) or cancelled
   (`cancelRun`).
 - `authenticationType: NONE`: the assistant calls the harness inside the cluster, through its Service.
+
+## Adaptive and manual agent selection
+
+With *Adaptive Agent(s) Selection* the assistant's supervisor calls this agent as a tool, and that changes what the user sees:
+
+- Only after a confirmation (start, rerun, cancel) is this agent's text shown while it writes. The supervisor then gets the same
+  text and would write it again: the system prompt ends such responses with an HTML comment, not shown in the chat, that asks it not to.
+- In every other response nothing is shown until this agent ends, and then only its last text. So it stops at the first
+  news of the run, and right after sending an answer.
+- The clickable options under a question are the assistant's own (at most 3, when it decides to show them). They repeat
+  the ones in the text, which stay because the clickable ones are not guaranteed.
+
+Selecting *Rancher Harness* in the chat's agent menu (manual mode) avoids the supervisor: the updates always appear as they
+happen, written once.
 
 ## Long runs and the assistant's turn limit
 
