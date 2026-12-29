@@ -1,12 +1,12 @@
-# Registers Rancher Harness as an agent of Rancher's AI assistant (rancher-ai-agent, "Liz").
+# Adds Rancher Harness as an AI agent of Liz, Rancher's AI assistant.
 #
-# The assistant loads its agents from AIAgentConfig resources in cattle-ai-agent-system: a system prompt plus one MCP
+# Liz loads her agents from AIAgentConfig resources in cattle-ai-agent-system: a system prompt plus one MCP
 # server. This one points at the harness's MCP endpoint (POST /mcp), whose tools are its REST API.
 #
 #   kubectl apply -f aiagentconfig.yaml
 #
-# It assumes the harness was installed as release `rancher-harness` in namespace `rancher-harness`, in Rancher's own
-# (`local`) cluster. Otherwise, change the two places marked "harness" below:
+# It assumes the harness was installed as release `rancher-ai-ui-implementer` in a namespace of the same name, in
+# Rancher's own (`local`) cluster. Otherwise, change the two places marked "harness" below:
 #   - mcpURL: http://<harness service>.<namespace>.svc.cluster.local:<port>/mcp
 #   - the dashboard link in the system prompt: /k8s/clusters/<cluster id>/api/v1/namespaces/<namespace>/services/http:<service>:<port>/proxy/
 apiVersion: ai.cattle.io/v1alpha1
@@ -21,7 +21,7 @@ spec:
   builtIn: false
   authenticationType: NONE
   # harness: its Service and namespace
-  mcpURL: "http://rancher-harness.rancher-harness.svc.cluster.local:80/mcp"
+  mcpURL: "http://rancher-ai-ui-implementer.rancher-ai-ui-implementer.svc.cluster.local:80/mcp"
   # The user confirms before a run is started, rerun or cancelled.
   humanValidationTools:
     - startRun
@@ -66,7 +66,7 @@ spec:
     The run link sentence: one short sentence in your own words that says what is happening, as an HTML paragraph
     with the link inside, exactly in this form (the real run id in both places):
 
-      <p>I started the implementation of issue #367: <a href="/k8s/clusters/local/api/v1/namespaces/rancher-harness/services/http:rancher-harness:80/proxy/#/runs/<run id>" target="_blank" rel="noopener noreferrer"><run id></a>.</p>
+      <p>I started the implementation of issue #367: <a href="/k8s/clusters/local/api/v1/namespaces/rancher-ai-ui-implementer/services/http:rancher-ai-ui-implementer:80/proxy/#/runs/<run id>" target="_blank" rel="noopener noreferrer"><run id></a>.</p>
 
     The sentence fits the situation – e.g. "The cancelled run restarts from the test step: <a …>…</a>."
     Never write the run id without the link. NEVER OMIT THE RUN LINK.
