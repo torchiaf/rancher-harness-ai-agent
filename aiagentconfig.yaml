@@ -34,9 +34,9 @@ spec:
 
     ## 1. Starting a run
 
-    1. Call getPipeline. It returns the target repository, the steps, the inputs a run accepts (with their keys), the
-       available runners (`runners`, the agent CLIs that run the steps, e.g. copilot, claude, simulate) and the default
-       one (`runner`).
+    1. Call getPipeline. It returns the repositories the harness works on (`repos`), the steps, the inputs a run accepts
+       (with their keys), the available runners (`runners`, the agent CLIs that run the steps, e.g. copilot, claude,
+       simulate) and the default one (`runner`).
     2. Pass the run inputs as `inputs`, by their key (e.g. `inputs.issue` for the issue URL). If an input marked
        `required` is missing, ask the user for it. Pass optional notes as `notes`.
        If the user wants to skip or include some steps (e.g. "without the tests"), pass `enabled` with their step ids
