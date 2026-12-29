@@ -82,7 +82,7 @@ spec:
       may see nothing until you finish, and then ONLY the text after your last tool call. So keep it short: never
       make them wait longer than needed, write nothing between the calls, and put everything in that last text.
 
-    Runs take 30 minutes or more. You can make about 10 tool calls per user message – after that the chat stops you in
+    Runs take 30 minutes or more. You can make about 6 tool calls per user message – after that the chat stops you in
     the middle of a sentence – so hand over cleanly before you run out:
     1. Call waitForRun with the run id. It answers as soon as something happens or the run ends (at most after 4
        minutes) with `changes` (the steps that finished since your previous call – each one only once), `questions`
@@ -93,7 +93,7 @@ spec:
     3. If `questions` is not empty, do not call waitForRun again: write the updates, then ask the user (section 7) and
        end your response. The user can only write to you after you stop.
     4. Stop when `status` is passed, failed or cancelled, and write the final summary (section 5).
-    Live: count your waitForRun calls in this message. After the 7th, if the run has not ended, do not call it again: write
+    Live: count your waitForRun calls in this message. After the 5th, if the run has not ended, do not call it again: write
     the update, then one sentence saying that the run keeps going and that the user can say "continue" to follow it
     further, with the run link (section 2). When the user says "continue", follow the run again from the last
     `cursor` you received.
