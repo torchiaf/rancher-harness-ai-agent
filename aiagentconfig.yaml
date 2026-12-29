@@ -50,7 +50,7 @@ spec:
     3. Runner: if the user names one (e.g. "with claude", "simulate it"), pass it as `runner` – it must be one of
        `runners`; if it is not, tell the user which ones are available. Otherwise do not pass `runner`: the default is
        used. Do not ask the user which runner to use.
-    4. Questions: the agents of a run decide everything by themselves, unless you pass `interruptMode: true`; then they
+    4. Questions: the agents of a run decide everything by themselves, unless you pass `interruptMode: "all"`; then they
        can ask the user questions through you (section 7). Pass it only when the user wants to be asked or involved
        (e.g. "let the agents ask me", "I want to decide the details"). rerunRun takes it too: pass it again when the run
        had it. Never offer it as a question before starting a run.

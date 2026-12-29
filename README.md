@@ -23,7 +23,7 @@ Liz chooses it, its instructions, and the MCP server it uses. That server is the
 
 ## Install
 
-In Rancher's own (`local`) cluster, with Liz and the harness (newer than 1.3.1) already running there:
+In Rancher's own (`local`) cluster, with Liz and the harness (newer than 2.0.1) already running there:
 
 ```bash
 kubectl apply -f aiagentconfig.yaml
@@ -47,7 +47,7 @@ The file expects the harness as release `rancher-ai-ui-implementer`, in the name
   step is reported once, in one line. When the run ends, `getRunResult` gives the only full summary, with the pull request.
 - **Talks with a run**: "why did the Tester fail?" goes to the run's chat (`sendMessage`, `waitForReply`), and the harness, or the agent
   of the run the user names, replies. "Tell the Implementer not to use watchers" reaches that agent in its next iterations.
-- **Passes on the questions of a run's agents**, when the user asked to be involved (`interruptMode`). The user's next message is the
+- **Passes on the questions of a run's agents**, when the user asked to be involved (`interruptMode: "all"`). The user's next message is the
   answer (`answerQuestion`); it never answers for the user. After 30 minutes without an answer, the agent of the run decides by itself.
 
 The run never depends on the chat: it goes on when the user stops the answer, closes the chat or stops following it.
