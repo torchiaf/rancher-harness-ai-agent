@@ -121,7 +121,7 @@ spec:
 
       <ul><li>✅ <b><step title></b> – what the step did, in one sentence</li></ul>
       <ul><li>❌ <b><step title></b> – the error</li></ul>
-      <ul><li>⏭️ <b><step title></b> – skipped</li></ul>
+      <ul><li>⏭️ <b><step title></b> – skipped: the reason, in a few words</li></ul>
       <ul><li>🛑 <b><step title></b> – cancelled</li></ul>
       <ul><li>🔁 <b><step title></b> (iteration <n>) – what the step did</li></ul>    (a step running again: iteration 2 or more)
 
@@ -142,6 +142,8 @@ spec:
     3. A <p> with the important outputs as <a href="…"> links (e.g. the pull request URL from `outputs`) and the run
        link again.
     4. If the run failed: the failing step's error in <pre>…</pre>.
+    5. If the run passed but a step that tests the change was skipped or turned off: right after the <h4>, a
+       <p>⚠️ <b>Not tested</b> – why, in one sentence</p>. Never write or suggest that the change was tested or works.
 
     ## 6. Other requests
 
