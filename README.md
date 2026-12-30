@@ -1,70 +1,125 @@
 # rancher-harness-ai-agent
 
-Lets users of Rancher's AI assistant, **Liz**, implement a GitHub issue of
-[`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui) from the chat, and follow the work there.
+Adds [Rancher Harness](https://github.com/torchiaf/rancher-harness) to **Liz**, Rancher's AI assistant. You ask her to implement a
+GitHub issue, and follow the work in the chat.
 
-Liz answers through *AI agents*, each with a job of its own. This repository adds one, **Rancher Harness**, that works through
-[Rancher Harness](https://github.com/torchiaf/rancher-harness): it starts runs of the
-[rancher-ai-ui-implementer](https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-ui-implementer) pipeline, reports on them, and
-carries messages between the user and the agents of a run.
+<img src="images/assistant.png" alt="Liz asks to confirm the run, gives its link, then reports each step as it finishes" width="560">
 
-Three things here are called "agent". In this document:
+## How it works
 
-| | |
-|---|---|
-| **Liz**, the assistant | the chat in Rancher ([rancher-ai-ui](https://github.com/rancher/rancher-ai-ui)) and the service behind it ([rancher-ai-agent](https://github.com/rancher/rancher-ai-agent)) |
-| **the Rancher Harness agent** | what this repository adds to Liz |
-| **the agents of a run** | the ones that do the work, in the harness: Issue Analyst, Implementer, Tester… |
+Liz answers through *AI agents*, each with its own job. This repository adds one, called **Rancher Harness**:
 
-It is only a resource, [`aiagentconfig.yaml`](./aiagentconfig.yaml): an `AIAgentConfig` (`ai.cattle.io/v1alpha1`) with a description, by which
-Liz chooses it, its instructions, and the MCP server it uses. That server is the harness's `/mcp`, with the operations of its REST API:
-`getPipeline`, `listRuns`, `startRun`, `waitForRun`, `getRunResult`, `cancelRun`, `rerunRun`, `sendMessage`, `waitForReply`,
-`listMessages`, `answerQuestion`, `getRunFile`.
+1. You ask Liz to implement an issue of [`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui).
+2. She asks you to confirm, and starts a run of the
+   [rancher-ai-ui-implementer](https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-ui-implementer) pipeline.
+3. She tells you what each step did, and gives you the pull request at the end.
+
+It is one file, [`aiagentconfig.yaml`](./aiagentconfig.yaml): the instructions for Liz, and the address of the harness.
 
 ## Install
 
-In Rancher's own (`local`) cluster, with Liz and the harness (newer than 2.0.1) already running there:
+### Before you start
+
+You need, in Rancher's own cluster (`local`):
+
+- Liz;
+- Rancher Harness **2.2.0 or later**, with the `rancher-ai-ui-implementer` configuration.
+
+### 1. Check the address
+
+The file expects the harness as release `rancher-ai-ui-implementer`, in the namespace of the same name. **If yours is the same, go to step 2.**
+
+Otherwise, find its service, namespace and port:
+
+```bash
+kubectl get services --all-namespaces -l app.kubernetes.io/name=rancher-harness
+```
+
+and change these two values in `aiagentconfig.yaml`:
+
+| Value | What to write |
+|---|---|
+| `mcpURL` | `http://<service>.<namespace>.svc.cluster.local:<port>/mcp` |
+| the link to a run, in `systemPrompt` | `/k8s/clusters/local/api/v1/namespaces/<namespace>/services/http:<service>:<port>/proxy/` |
+
+### 2. Add it to Liz
 
 ```bash
 kubectl apply -f aiagentconfig.yaml
 ```
 
-It is used from the next chat that is opened: nothing has to be restarted. To remove it: `kubectl delete -f aiagentconfig.yaml`.
+### 3. Try it
 
-The file expects the harness as release `rancher-ai-ui-implementer`, in the namespace of the same name. For another one, change:
+Open a **new** chat with Liz, and ask, with the number of a real issue:
 
-- `spec.mcpURL`: `http://<service>.<namespace>.svc.cluster.local:<port>/mcp`;
-- the link to a run in `spec.systemPrompt`:
-  `/k8s/clusters/<cluster id>/api/v1/namespaces/<namespace>/services/http:<service>:<port>/proxy/`.
+```text
+Implement https://github.com/rancher/rancher-ai-ui/issues/<number>
+```
 
-`authenticationType: NONE`: Liz calls the harness inside the cluster, through its Service.
+### Update or remove
 
-## What it does
+To update it, run step 2 again. To remove it:
 
-- **Starts a run** for an issue, after the user confirmed it (`humanValidationTools`; the same to rerun or cancel one), and gives the
-  link to it in the harness's dashboard.
-- **Follows it**: `waitForRun` returns as soon as a step finishes, after 4 minutes at most, with only what is new since the last call. Each
-  step is reported once, in one line. When the run ends, `getRunResult` gives the only full summary, with the pull request.
-- **Talks with a run**: "why did the Tester fail?" goes to the run's chat (`sendMessage`, `waitForReply`), and the harness, or the agent
-  of the run the user names, replies. "Tell the Implementer not to use watchers" reaches that agent in its next iterations.
-- **Passes on the questions of a run's agents**, when the user asked to be involved (`interruptMode: "all"`). The user's next message is the
-  answer (`answerQuestion`); it never answers for the user. After 30 minutes without an answer, the agent of the run decides by itself.
+```bash
+kubectl delete -f aiagentconfig.yaml
+```
 
-The run never depends on the chat: it goes on when the user stops the answer, closes the chat or stops following it.
+Nothing has to be restarted: chats opened afterwards use the change.
 
-## Adaptive and manual selection
+## What you can ask
 
-- **Adaptive Agent(s) Selection**: Liz decides which agent to use, and calls this one as a tool. The user sees what it writes while it
-  writes only after a confirmation (start, rerun, cancel). In every other answer they see only its last text, when it ends. So it stops at the
-  first news of the run, and right after it passed on an answer. Liz also gets its text back and could write it a second time: the
-  instructions end those answers with a hidden comment that asks her not to.
-- ***Rancher Harness* selected in the chat**: the updates always appear as they happen, once.
+| You want to | For example |
+|---|---|
+| start a run | "Implement issue 367, without the tests" |
+| follow it | "How far is it?", "Continue" |
+| know why something happened | "Why did the Tester fail?" |
+| tell something to one of its agents | "Tell the Implementer not to use watchers" |
+| be asked, when something is not clear | "Implement issue 367, and let the agents ask me" |
+| run it again, or stop it | "Run it again from the tests", "Cancel it" |
 
-Liz may show the options of a question as buttons too (3 at most, when she decides to); they are also in the text, because the buttons are not
-guaranteed.
+- **You confirm** before a run is started, run again or cancelled.
+- **A message to an agent** counts from its next iteration, not for what it is doing now.
+- **A question of an agent** waits for your answer for 30 minutes. Then the agent decides by itself. Liz never answers for you.
 
-## Long runs
+## Good to know
 
-A run takes longer than one answer may last: Liz stops an answer after 50 internal steps, and each tool call takes about 7 of them. So it follows a
-run for a few calls, says how far it is, and the user writes "continue" to follow it further. While it follows a run, the user cannot write in the same
-chat: they press **Stop**, or wait, and then write.
+### The run does not depend on the chat
+
+It goes on when you stop the answer, or close the chat. The dashboard of the harness always shows it.
+
+### Long runs
+
+A run takes longer than one answer of Liz may last. She follows it for a while, says how far it is, and stops: write **"continue"** to follow it
+further. To write something else while she is following, press **Stop** first.
+
+### Which agent answers
+
+- **Adaptive Agent(s) Selection** (the default): Liz chooses the agent for each message. You then see some updates only when her answer ends.
+- **Rancher Harness** selected in the chat: you see every update as it happens. Better for following a run.
+
+## For developers
+
+Three things are called "agent" here:
+
+| Name | What it is |
+|---|---|
+| **Liz** | the assistant: the chat ([rancher-ai-ui](https://github.com/rancher/rancher-ai-ui)) and the service behind it ([rancher-ai-agent](https://github.com/rancher/rancher-ai-agent)) |
+| **the Rancher Harness agent** | what this repository adds to Liz |
+| **the agents of a run** | those that do the work in the harness: Issue Analyst, Implementer, Tester… |
+
+`aiagentconfig.yaml` is an `AIAgentConfig` (`ai.cattle.io/v1alpha1`, namespace `cattle-ai-agent-system`):
+
+| Field | What it is for |
+|---|---|
+| `description` | how Liz decides to use this agent |
+| `systemPrompt` | its instructions |
+| `mcpURL` | the MCP server of the harness (`/mcp`), whose tools are its [API](https://github.com/torchiaf/rancher-harness/blob/main/docs/api.md) |
+| `humanValidationTools` | the tools you confirm: `startRun`, `rerunRun`, `cancelRun` |
+| `authenticationType` | `NONE`: Liz calls the harness inside the cluster, through its Service |
+
+Three limits of Liz explain some of its instructions:
+
+- **She stops an answer after 50 internal steps**, and each tool call takes about 7. So the agent makes a few calls, and asks for "continue".
+- **With the adaptive selection, she gets the agent's text back** and could write it a second time. A hidden comment at the end of those answers asks
+  her not to.
+- **She may show the options of a question as buttons**, 3 at most, but not always. So they are also in the text.
