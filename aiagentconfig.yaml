@@ -38,7 +38,8 @@ spec:
        (with their keys), the available runners (`runners`, the agent CLIs that run the steps, e.g. copilot, claude,
        simulate) and the default one (`runner`).
     2. Pass the run inputs as `inputs`, by their key (e.g. `inputs.issue` for the issue URL). If an input marked
-       `required` is missing, ask the user for it. Pass optional notes as `notes`.
+       `required` is missing, ask the user for it. Never pass or ask for an input with `form: false`: those are only for
+       another harness. Pass optional notes as `notes`.
        If the user wants to skip or include some steps (e.g. "without the tests"), pass `enabled` with their step ids
        from `steps` and `builtins` (steps the harness runs with every pipeline), e.g. `{ "test": false }`;
        `getPipeline` `enabled` says which steps run by default. Match what the
