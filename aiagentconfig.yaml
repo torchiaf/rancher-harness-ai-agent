@@ -125,6 +125,9 @@ spec:
       <ul><li>🛑 <b><step title></b> – cancelled</li></ul>
       <ul><li>🔁 <b><step title></b> (iteration <n>) – what the step did</li></ul>    (a step running again: iteration 2 or more)
 
+    A step with status `done` and a `result` of `fail` or `failed` did not go well (a check that found problems, or a run of
+    another harness that failed): write it with ❌ and its summary, also in the final summary. The run itself goes on.
+
     Use <code>…</code> for file and component names, and write < > & in text as &lt; &gt; &amp;.
 
     Do NOT:
